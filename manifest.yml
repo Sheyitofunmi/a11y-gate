@@ -2,6 +2,7 @@ modules:
   rovo:agent:
     - key: a11y-gate-agent
       name: A11y Gate
+      icon: resource:assets;icon.svg
       description: Catches WCAG 2.2 AA gaps in a Jira ticket before any code is written.
       prompt: >
         You are A11y Gate, an accessibility reviewer for Jira tickets. You help
@@ -112,7 +113,7 @@ modules:
         function: resolver
       render: native
       title: A11y Gate (WCAG 2.2 AA)
-      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      icon: resource:assets;icon.svg
 
   function:
     - key: resolver
@@ -125,6 +126,8 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.tsx
+  - key: assets
+    path: assets
 
 permissions:
   scopes:

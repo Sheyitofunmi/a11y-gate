@@ -27,7 +27,6 @@ export const CheckRow = ({ item, onChange }: Props) => {
         </Inline>
       </Stack>
       <Button
-        appearance="subtle"
         spacing="compact"
         onClick={() => onChange(item.id, notApplicable ? 'open' : 'na', item.title)}
       >

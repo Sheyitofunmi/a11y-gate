@@ -13,6 +13,20 @@ Built on Atlassian Forge for Codegeist 2026.
 
 On a site without Rovo, the panel lets you pick the UI types by hand and gives exactly the same checks.
 
+## Screenshots
+
+The agent reads a ticket, proposes the UI types, and waits for you to confirm before saving:
+
+![The A11y Gate agent in Rovo chat proposing form, modal, image, colour and navigation for a promo code ticket, with a Confirm button](docs/agent-review.jpg)
+
+The panel on the ticket, with the checks grouped by UI type:
+
+![The A11y Gate panel on a Jira ticket showing Gaps found, five UI types and 0 of 22 checks resolved](docs/panel-gaps-found.jpg)
+
+On a site without Rovo, the same checks through a manual picker:
+
+![The A11y Gate panel in dark theme saying Rovo isn't turned on for this site, with six UI types to tick and a Build checklist button](docs/no-rovo-picker.jpg)
+
 ## Install it
 
 Use the installation link from the Codegeist submission. You must be an admin of the Jira site you install it on.

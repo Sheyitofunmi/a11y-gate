@@ -23,15 +23,14 @@ describe('adfToText', () => {
 });
 
 describe('signOffComment', () => {
-  it('lists counts, mentions the user and names what was not applicable', () => {
+  it('lists counts and names what was not applicable', () => {
     const now = new Date('2026-12-19T10:00:00Z');
     let stored = buildStored(['image'], 'manual', now);
     stored = setCheckState(stored, 'image-alt', 'done', now);
     stored = setCheckState(stored, 'image-decorative', 'done', now);
     stored = setCheckState(stored, 'image-text', 'na', now);
-    const json = JSON.stringify(signOffComment(toView(stored), 'abc-123'));
+    const json = JSON.stringify(signOffComment(toView(stored)));
     expect(json).toContain('2 checks done, 1 not applicable');
-    expect(json).toContain('"id":"abc-123"');
     expect(json).toContain('1.4.5 Images of Text');
   });
 });

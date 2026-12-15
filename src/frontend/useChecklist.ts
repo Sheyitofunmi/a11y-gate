@@ -59,20 +59,34 @@ export function useChecklist() {
     }, POLL_MS);
   }, [stopWatching, view?.updatedAt]);
 
-  const run = useCallback(async (action: () => Promise<ChecklistView>, failure: string, rollback?: ChecklistView | null) => {
+  // Saves run one after another. Two quick ticks would otherwise both read the old
+  // checklist on the server, and the second save would wipe out the first.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const pending = useRef(0);
+
+  const run = useCallback((action: () => Promise<ChecklistView>, failure: string, rollback?: ChecklistView | null) => {
     setSaveError(null);
     setBusy(true);
-    try {
-      setView(await action());
-      return true;
-    } catch (error) {
-      console.error(error);
-      if (rollback !== undefined) setView(rollback);
-      setSaveError(failure);
-      return false;
-    } finally {
-      setBusy(false);
-    }
+    pending.current += 1;
+    const result = queue.current.then(async () => {
+      try {
+        const saved = await action();
+        // Only the last save in the queue replaces what is on screen, so earlier
+        // replies cannot undo a tick the user has made since.
+        if (pending.current === 1) setView(saved);
+        return true;
+      } catch (error) {
+        console.error(error);
+        if (rollback !== undefined) setView(rollback);
+        setSaveError(failure);
+        return false;
+      } finally {
+        pending.current -= 1;
+        if (pending.current === 0) setBusy(false);
+      }
+    });
+    queue.current = result;
+    return result;
   }, []);
 
   const setState = useCallback(

@@ -9,7 +9,7 @@ const resolver = new Resolver();
 
 interface Request {
   payload: Record<string, unknown>;
-  context: { accountId?: string; extension?: { issue?: { key?: string } } };
+  context: { extension?: { issue?: { key?: string } } };
 }
 
 /** The panel can only ever act on the ticket it is shown on. */
@@ -50,7 +50,7 @@ resolver.define('postSignOff', async (request): Promise<ChecklistView> => {
   const current = await loadChecklist(issueKey);
   const view = toView(current);
   if (!current || view.status !== 'ready') throw new Error('Resolve every check before posting a sign-off.');
-  await addComment(issueKey, signOffComment(view, (request as Request).context.accountId));
+  await addComment(issueKey, signOffComment(view));
   const signed = markSignedOff(current, new Date());
   await saveChecklist(issueKey, signed);
   return toView(signed);

@@ -30,14 +30,13 @@ const text = (value: string, bold = false) => ({
 
 const paragraph = (...content: object[]) => ({ type: 'paragraph', content });
 
-/** The sign-off comment posted to the ticket, as an ADF document. */
-export function signOffComment(view: ChecklistView, accountId: string | undefined): object {
-  const who = accountId ? [{ type: 'mention', attrs: { id: accountId } }, text(' signed this off.')] : [];
+/** The sign-off comment, as an ADF document. It is posted as the signed-in user, so Jira shows who signed off. */
+export function signOffComment(view: ChecklistView): object {
   const types = view.noUi ? 'No UI in this ticket' : view.uiTypes.map((type) => type.label).join(', ');
   const notApplicable = view.items.filter((item) => item.state === 'na');
   const content: object[] = [
     paragraph(text('A11y Gate sign-off: WCAG 2.2 AA checks agreed', true)),
-    paragraph(text(`UI types: ${types}. ${view.counts.done} checks done, ${view.counts.na} not applicable. `), ...who),
+    paragraph(text(`UI types: ${types}. ${view.counts.done} checks done, ${view.counts.na} not applicable.`)),
   ];
   if (notApplicable.length > 0) {
     content.push(paragraph(text('Not applicable:')));

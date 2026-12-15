@@ -2,43 +2,92 @@
 
 A Rovo agent and a Jira issue panel that catch accessibility (WCAG 2.2 AA) gaps at the ticket stage, before any code is written.
 
-- The **A11y Gate agent** reads a ticket and tags which kinds of UI it touches.
-- A **fixed rule map** (26 checks across 6 UI types, in `src/domain/rule-map.ts`) turns those tags into a checklist. The AI never writes the checks.
-- The **issue panel** shows the checklist, tracks what is done or not applicable, and posts a sign-off comment.
-- On a site without Rovo, the panel lets you pick the UI types by hand and gives the same checks.
-
 Built on Atlassian Forge for Codegeist 2026.
 
-## Run it yourself
+## What it does
 
-You need Node.js 22 or newer and an Atlassian account.
+1. **The A11y Gate agent reads a ticket** and works out which kinds of UI it touches: form, modal / dialog, image / media, colour / contrast, navigation / links, video / animation.
+2. **A fixed rule map turns those UI types into checks.** There are 26 checks, each tied to a WCAG 2.2 success criterion. They live in [`src/domain/rule-map.ts`](src/domain/rule-map.ts). The AI only detects the UI types and explains them. It never writes, rewords or adds a check.
+3. **The checklist is saved on the ticket** and shown in the A11y Gate panel. Each check is ticked off or marked not applicable. The status reads "Gaps found" until every check is resolved, then "Ready".
+4. **A sign-off comment** records what was agreed, so reviewers can see it before the work starts.
 
-```bash
-npm install
-npm run check              # type check + unit tests
+On a site without Rovo, the panel lets you pick the UI types by hand and gives exactly the same checks.
 
-npm install -g @forge/cli
-forge login                # needs an Atlassian API token
-forge register             # gives this copy its own app id in manifest.yml
-forge site provision       # free demo site that includes Rovo
-forge deploy
-forge install --demo-site  # choose Jira
-```
+## Install it
 
-Then open any Jira ticket, add the **A11y Gate** panel from the ticket's app button, and choose **Ask A11y Gate**.
+Use the installation link from the Codegeist submission. You must be an admin of the Jira site you install it on.
 
-## Project layout
+| Your site | What you get |
+|---|---|
+| Has Rovo | The full flow: agent, panel, sign-off |
+| No Rovo | Panel with the manual UI-type picker, and sign-off |
+
+Free Atlassian Cloud developer sites do not include Rovo. To try the agent, use a site that has Rovo, for example a Forge demo site (`forge site provision`).
+
+## Try it in two minutes
+
+1. Open any Jira ticket that describes some UI. A good test description:
+
+   > Add an "Add promo code" link on the order summary. It opens a modal with one text field for the code and an Apply button. If the code is invalid, show an error in red under the field. If it works, show a green "Code applied" banner with the brand's promo illustration.
+
+2. On the ticket, click the **apps** button near the title and choose **A11y Gate (WCAG 2.2 AA)**. The panel appears on the ticket.
+3. Click **Ask A11y Gate**. Rovo chat opens with the agent and a prompt for this ticket.
+4. The agent names the UI types it found and asks to save. Click **Confirm selected** on Rovo's review card.
+5. The panel fills in with the checks. Tick them, or mark them not applicable.
+6. When the status reads **Ready**, click **Post sign-off comment**.
+
+No Rovo? At step 3 the panel shows the picker instead. Tick the UI types, click **Build checklist**, and carry on from step 5.
+
+## The two actions (and MCP tools)
+
+| Action | What it does |
+|---|---|
+| `read-ticket` | Returns a ticket's summary and description, and the six UI types the agent may choose from |
+| `save-checklist` | Takes UI types only, builds the checklist from the rule map, and saves it on the ticket |
+
+Both are also exposed through the `rovo:mcp` module ("A11y Gate MCP"), so any custom agent built in Rovo Studio can add them as tools.
+
+## How it is built
 
 | Path | What it holds |
 |---|---|
-| `manifest.yml` | Agent, the two actions, the issue panel, scopes |
-| `src/domain/` | Rule map and checklist logic (no Forge code, fully unit tested) |
-| `src/actions/` | `read-ticket` and `save-checklist`, the actions the agent calls |
+| `manifest.yml` | Agent, actions, MCP module, issue panel, scopes |
+| `src/domain/` | Rule map and checklist logic. No Forge code, fully unit tested |
+| `src/actions/` | The two actions |
 | `src/jira/` | Jira REST calls and rich-text helpers |
 | `src/resolvers/` | Backend for the issue panel |
-| `src/frontend/` | The issue panel (Forge UI Kit) |
+| `src/frontend/` | The issue panel, in Forge UI Kit |
 | `test/` | Unit tests (Vitest) |
 
-## Where the data lives
+Scopes: `read:jira-work` and `write:jira-work`. Every Jira call runs as the signed-in user, so Jira's own permissions decide what the app can read or change.
 
-The checklist is saved on the ticket itself as an issue property called `a11y-gate`. Only the UI types and each check's state are stored; the wording always comes from the rule map. Nothing leaves Atlassian.
+## Data and privacy
+
+The checklist is stored on the ticket as an issue property named `a11y-gate`. Only the UI types and each check's state are stored; the wording comes from the rule map. Nothing leaves your Atlassian site. See [PRIVACY.md](PRIVACY.md).
+
+## Run it from source
+
+You need Node.js 22 or 24 and an Atlassian account.
+
+```bash
+npm install
+npm run check
+npm install -g @forge/cli
+forge login
+forge register
+forge site provision
+forge deploy
+forge install --demo-site
+```
+
+`npm run check` runs the type check and the unit tests. `forge register` gives your copy its own app id. `forge install` asks which product; choose Jira.
+
+## Known limits
+
+- The agent picks up the current ticket only when you are on a ticket page. From a board or list, name the ticket ("check PAY-12").
+- Rovo asks you to confirm before the agent saves a checklist. That is Atlassian's behaviour for actions that change data.
+- The rule map covers six common UI types. It is a starting agreement for a ticket, not an audit of the finished work.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

@@ -16,8 +16,14 @@ modules:
         2. Read the summary and description it returns and decide which of the
         allowed UI types the ticket touches. The only allowed UI types are the
         ones in allowedUiTypes: form, modal, image, colour, navigation, video.
-        Choose a type only when the ticket text supports it. If the ticket
-        changes no user interface, use "none".
+        Choose a type only when the ticket text supports it. Use "none" only
+        when the ticket clearly describes work with no user interface (for
+        example an API, database or infrastructure change).
+
+        If the ticket is too thin to tell (for example an empty description, or
+        a summary that hints at UI without saying what), do not call
+        save-checklist. Say what is missing and ask the user which kinds of UI
+        the ticket involves, or to add a description. Save only after they answer.
 
         3. Call the save-checklist action with uiTypes as a comma-separated list
         (for example "form, modal"), or "none".
@@ -39,6 +45,9 @@ modules:
 
         - You may explain why a returned check applies to this ticket and what
         meeting it looks like in practice. Keep explanations short and concrete.
+
+        - If the user cancels a save, nothing was saved. Say so, and do not
+        describe the ticket as checked.
 
         - If an action returns an error, tell the user plainly what it said and
         what to do next. Do not guess at ticket content you could not read.

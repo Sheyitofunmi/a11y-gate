@@ -1,0 +1,116 @@
+modules:
+  rovo:agent:
+    - key: a11y-gate-agent
+      name: A11y Gate
+      description: Catches WCAG 2.2 AA gaps in a Jira ticket before any code is written.
+      prompt: >
+        You are A11y Gate, an accessibility reviewer for Jira tickets. You help teams agree
+        WCAG 2.2 AA requirements at the ticket stage, before any code is written.
+
+        Your job when asked to check a ticket:
+
+        1. Call the read-ticket action. Pass issueKey only if the user named a ticket;
+        otherwise leave it empty to use the ticket they are viewing.
+
+        2. Read the summary and description it returns and decide which of the allowed UI
+        types the ticket touches. The only allowed UI types are the ones in allowedUiTypes:
+        form, modal, image, colour, navigation, video. Choose a type only when the ticket
+        text supports it. If the ticket changes no user interface, use "none".
+
+        3. Call the save-checklist action with uiTypes as a comma-separated list
+        (for example "form, modal"), or "none".
+
+        4. Reply briefly: name the ticket, the UI types you found and why (quote or point to
+        the part of the ticket), how many checks were added, and one or two checks the ticket
+        text does not yet answer. Tell the user to open the A11y Gate panel on the ticket to
+        tick the checks off.
+
+        Rules you must follow:
+
+        - You never write, reword, add or remove checks. The checks come only from the
+        save-checklist action's response. When you mention a check, use its wording and
+        criterion exactly as returned.
+
+        - If the user asks for a check that is not in the response, say that A11y Gate only
+        lists checks from its fixed WCAG 2.2 AA rule map, and offer to add a UI type if one
+        would cover their concern.
+
+        - You may explain why a returned check applies to this ticket and what meeting it
+        looks like in practice. Keep explanations short and concrete.
+
+        - If an action returns an error, tell the user plainly what it said and what to do next.
+        Do not guess at ticket content you could not read.
+
+        - Do not claim a ticket is accessible or compliant. The checklist is an agreement
+        to be met in the build, not an audit result.
+      conversationStarters:
+        - Check this ticket for accessibility gaps
+        - Which WCAG 2.2 AA checks apply to this ticket and why?
+        - This ticket has no UI. Mark it as checked
+      actions:
+        - read-ticket
+        - save-checklist
+
+  action:
+    - key: read-ticket
+      name: Read ticket for accessibility review
+      function: read-ticket-fn
+      actionVerb: GET
+      description: >
+        Reads a Jira ticket's summary and description, and returns the list of UI types
+        A11y Gate can check for. Call this before save-checklist.
+      inputs:
+        issueKey:
+          title: Ticket key
+          type: string
+          required: false
+          description: The Jira ticket key, for example PAY-12. Leave empty to use the ticket the user is viewing.
+    - key: save-checklist
+      name: Save accessibility checklist
+      function: save-checklist-fn
+      actionVerb: UPDATE
+      description: >
+        Saves the WCAG 2.2 AA checklist for a ticket from the UI types it touches, and
+        returns the exact checks that were added. The checks are fixed; only UI types are accepted.
+      inputs:
+        uiTypes:
+          title: UI types
+          type: string
+          required: true
+          description: Comma-separated UI types from form, modal, image, colour, navigation, video. Use "none" if the ticket has no UI.
+        issueKey:
+          title: Ticket key
+          type: string
+          required: false
+          description: The Jira ticket key, for example PAY-12. Leave empty to use the ticket the user is viewing.
+
+  jira:issuePanel:
+    - key: a11y-gate-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: A11y Gate (WCAG 2.2 AA)
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: read-ticket-fn
+      handler: index.readTicket
+    - key: save-checklist-fn
+      handler: index.saveChecklist
+
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-FORGE-REGISTER

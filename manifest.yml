@@ -62,6 +62,12 @@ modules:
         - read-ticket
         - save-checklist
 
+  rovo:mcp:
+    - key: a11y-gate-mcp
+      name: A11y Gate MCP
+      tools:
+        - read-ticket
+        - save-checklist
   action:
     - key: read-ticket
       name: Read ticket for accessibility review
@@ -126,6 +132,14 @@ permissions:
     - write:jira-work
 
 app:
+  rovo:
+    tag: a11ygate
+    description: Check Jira tickets for WCAG 2.2 AA accessibility gaps before code is written
+    keywords:
+      - accessibility
+      - wcag
+      - a11y
+      - jira
   runtime:
     name: nodejs24.x
   id: ari:cloud:ecosystem::app/056c86d7-d9f8-453b-86f9-ad4635821e29

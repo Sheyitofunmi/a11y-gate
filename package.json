@@ -1,0 +1,24 @@
+{
+  "name": "a11y-gate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rovo agent and Jira issue panel that catch WCAG 2.2 AA gaps at the ticket stage.",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

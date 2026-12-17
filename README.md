@@ -4,6 +4,18 @@ A Rovo agent and a Jira issue panel that catch accessibility (WCAG 2.2 AA) gaps 
 
 Built on Atlassian Forge for Codegeist 2026.
 
+**Demo video (3 min):** https://youtu.be/dVLbaT4KIFU
+
+## Quick start for judges
+
+1. Install with the link in the Codegeist submission (you need to be a Jira site admin).
+2. Open a ticket that describes some UI, then open the **A11y Gate (WCAG 2.2 AA)** panel from the ticket's apps button.
+3. With Rovo: click **Ask A11y Gate**, then **Confirm**. Without Rovo: click **Pick UI types myself**, then **Build checklist**.
+4. Tick each check or mark it Not applicable until the status reads **Ready**, then post the sign-off comment.
+5. Gate: add the validator to the transition into In Progress ([steps](#turn-on-the-workflow-gate)), then try to move a ticket that still has open checks. Jira blocks it.
+
+Longer walkthrough: [Try it in two minutes](#try-it-in-two-minutes).
+
 ## What it does
 
 1. **The A11y Gate agent reads a ticket** and works out which kinds of UI it touches: form, modal / dialog, image / media, colour / contrast, navigation / links, video / animation.
@@ -27,6 +39,14 @@ The panel on the ticket, with the checks grouped by UI type:
 On a site without Rovo, the same checks through a manual picker:
 
 ![The A11y Gate panel in dark theme saying Rovo isn't turned on for this site, with six UI types to tick and a Build checklist button](docs/no-rovo-picker.jpg)
+
+When every check is resolved, the status turns Ready and the sign-off is posted to the ticket:
+
+![The A11y Gate panel on MOBL-60 showing Ready, 3 of 3 resolved, and a Sign-off posted message](docs/panel-ready-signoff.jpg)
+
+With the workflow gate on, Jira won't move a ticket to In Progress while checks are open:
+
+![Jira showing Transition failed on MOBL-58 with the message A11y Gate: 22 of 22 checks are still open](docs/gate-blocked.jpg)
 
 ## Install it
 

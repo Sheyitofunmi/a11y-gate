@@ -57,11 +57,11 @@ No Rovo? At step 3 the panel shows the picker instead. Tick the UI types, click 
 
 The gate is a Jira workflow validator. A Jira admin adds it once per workflow:
 
-1. Open the project's workflow and select the **To Do → In Progress** transition.
-2. Add a validator (company-managed: **Rules** → **Add rule** → **Validate details**; team-managed: **Add rule**) and pick **A11y Gate: accessibility checks done**.
-3. Save or publish the workflow.
+1. Open the project's workflow and select the transition into **In Progress** (in Jira's default workflows it is the "Any" transition into In Progress).
+2. Under **Rules**, click **+** next to **Validate details**, pick **A11y Gate: accessibility checks done**, then **Select** and **Add**.
+3. Click **Update workflow**.
 
-Now try to move a ticket with open checks to In Progress. Jira blocks it and says how many checks are left. Tickets that are Ready, or marked No UI, move as normal. A ticket with no checklist is blocked until one is built.
+Now try to move a ticket with open checks to In Progress. Jira blocks it and says how many checks are left. Tickets that are Ready, or marked No UI, move as normal. A ticket with no checklist is blocked until one is built. Epics and sub-tasks are not gated.
 
 ## The two actions (and MCP tools)
 

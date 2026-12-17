@@ -10,6 +10,7 @@ Built on Atlassian Forge for Codegeist 2026.
 2. **A fixed rule map turns those UI types into checks.** There are 26 checks, each tied to a WCAG 2.2 success criterion. They live in [`src/domain/rule-map.ts`](src/domain/rule-map.ts). The AI only detects the UI types and explains them. It never writes, rewords or adds a check.
 3. **The checklist is saved on the ticket** and shown in the A11y Gate panel. Each check is ticked off or marked not applicable. The status reads "Gaps found" until every check is resolved, then "Ready".
 4. **A sign-off comment** records what was agreed, so reviewers can see it before the work starts.
+5. **A workflow gate** stops the ticket moving to In Progress while any check is still open, or before it has a checklist.
 
 On a site without Rovo, the panel lets you pick the UI types by hand and gives exactly the same checks.
 
@@ -51,6 +52,16 @@ Free Atlassian Cloud developer sites do not include Rovo. To try the agent, use 
 6. When the status reads **Ready**, click **Post sign-off comment**.
 
 No Rovo? At step 3 the panel shows the picker instead. Tick the UI types, click **Build checklist**, and carry on from step 5.
+
+## Turn on the workflow gate
+
+The gate is a Jira workflow validator. A Jira admin adds it once per workflow:
+
+1. Open the project's workflow and select the **To Do → In Progress** transition.
+2. Add a validator (company-managed: **Rules** → **Add rule** → **Validate details**; team-managed: **Add rule**) and pick **A11y Gate: accessibility checks done**.
+3. Save or publish the workflow.
+
+Now try to move a ticket with open checks to In Progress. Jira blocks it and says how many checks are left. Tickets that are Ready, or marked No UI, move as normal. A ticket with no checklist is blocked until one is built.
 
 ## The two actions (and MCP tools)
 
@@ -100,6 +111,7 @@ forge install --demo-site
 
 - The agent picks up the current ticket only when you are on a ticket page. From a board or list, name the ticket ("check PAY-12").
 - Rovo asks you to confirm before the agent saves a checklist. That is Atlassian's behaviour for actions that change data.
+- The workflow gate has to be added to each workflow by a Jira admin. Atlassian lists the validator module as Preview.
 - The rule map covers six common UI types. It is a starting agreement for a ticket, not an audit of the finished work.
 
 ## Licence

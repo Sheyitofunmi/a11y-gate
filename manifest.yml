@@ -120,6 +120,24 @@ modules:
       title: A11y Gate (WCAG 2.2 AA)
       icon: resource:assets;icon.svg
 
+  jira:workflowValidator:
+    - key: a11y-gate-validator
+      name: "A11y Gate: accessibility checks done"
+      description: Blocks the move until every WCAG 2.2 AA check on the ticket is ticked or marked Not applicable.
+      projectTypes:
+        - company-managed
+        - team-managed
+      expression: |
+        let cl = issue.properties['a11y-gate'];
+        let states = cl?.states;
+        let total = states == null ? 0 : states.entries().length;
+        let open = states == null ? 0 : states.entries().filter(e => e[1] != 'done' && e[1] != 'na').length;
+        states == null
+          ? 'A11y Gate: this ticket has no accessibility checklist yet. Open the A11y Gate panel and build one first.'
+          : open == 0
+            ? true
+            : 'A11y Gate: ' + open + ' of ' + total + ' checks are still open. Tick them or mark them Not applicable in the A11y Gate panel, then try again.'
+
   function:
     - key: resolver
       handler: index.handler

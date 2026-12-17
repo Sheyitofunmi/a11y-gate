@@ -26,6 +26,8 @@ Longer walkthrough: [Try it in two minutes](#try-it-in-two-minutes).
 
 On a site without Rovo, the panel lets you pick the UI types by hand and gives exactly the same checks.
 
+![How A11y Gate works: a Jira ticket goes to the Rovo agent, or a manual picker without Rovo, which picks UI types you confirm. A fixed rule map of 26 checks turns them into a checklist saved on the ticket as the a11y-gate issue property. The panel tracks ticks and Not applicable until Ready and sign-off, and the workflow gate blocks To Do to In Progress while any check is open.](docs/how-it-works.png)
+
 ## Screenshots
 
 The agent reads a ticket, proposes the UI types, and waits for you to confirm before saving:
